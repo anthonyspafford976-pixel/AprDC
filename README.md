@@ -1,97 +1,68 @@
-# AprDC
+<h1 align="center"><img src="assets/brand/aprdc-brand.png" width="56" alt="晶体猫"> AprDC</h1>
 
-AprDC 是通用的晶格热导率 Debye–Callaway 模型分析桌面工具，支持正向计算、频谱分析、多样品拟合与导出。运行 `python app.py` 打开工作区。
+AprDC 用 Debye–Callaway 模型计算晶格热导率，也可以用自己的温度和热导率数据拟合散射参数。
 
-## 第一次使用
+**[直接下载 Windows 便携版](https://github.com/anthonyspafford976-pixel/AprDC/releases/latest)**
 
-- 点击“新建基体”，填写名称、纵横波声速、平均单原子体积与质量、原胞原子数和 Grüneisen 参数。其余模型参数可按需调整。也可先从“导入样品”读取实验数据，再补录基体。
-- “导入基体参数”读取 UTF-8 JSON 对象。必填字段为 `name`、`vl`、`vt`（m/s）、`volume`（m³/原子）、`mass`（kg/原子）、`atoms` 和 `gamma`。可选字段和 SI 单位见 `dc_core/types.py`。例如，以下数值仅用来说明文件格式。
+选文件名以 `win64-portable.zip` 结尾的压缩包。不用配 Python，解压整个文件夹，双击里面的 `AprDC.exe` 即可。
 
-  ```json
-  {"name":"我的基体 A","vl":4200,"vt":2400,"volume":2.4e-29,"mass":1e-25,"atoms":2,"gamma":1.6}
-  ```
+![AprDC 界面](docs/screenshot.png)
 
-- 参数有效后可正算、导出，有样品时可拟合。点击“保存为我的基体”将参数写入个人库。重启可恢复上次选中的基体、参数、启用机制、粒径和电导率单位、拟合温区以及图表设置。样品和拟合历史属于当前会话，需要保留结果时请导出工作簿。
-- 配置文件位于 `%LOCALAPPDATA%\AprDC\settings.json`。可用 `APRDC_CONFIG_DIR` 指定其他配置目录。写入时先创建同目录临时文件，再原子替换。
-- 手动点击“载入通用合成示例”可用 Synthetic Matrix A 体验拟合。程序在 300–600 K 的 16 个温度点，以 U+N+PD 和 Γ = 0.04 生成合成曲线。点击“拟合并保存此步”可反演 Γ。临时示例仅在主动点击“保存到我的基体库”后才入库。
+## 三步上手
 
-## 文件位置
+1. **解压全包。** 在 ZIP 上右键选「全部解压」，把解压出来的 `AprDC` 文件夹放到顺手的位置。
+2. **双击 `AprDC.exe`，试一次拟合。** 首次打开时点「载入通用合成示例」，保留默认温区，点「拟合并保存此步」。示例的 16 个数据点由 Γ = 0.04 生成。看一眼左侧「已保存」的点缺陷参数，就能核对这一步的结果。
+3. **换成自己的数据。** 在「基体操作」里新建基体，填好参数后点「保存为我的基体」，下次打开会自动记住。再从「导入样品」粘贴 Excel 数据，或导入 CSV / XLSX 文件。要留存样品和拟合历史，退出前从右上角「导出」保存 Excel 工作簿。
 
-```text
-AprDC/
-├── app.py                    Qt 主窗口、数据与拟合工作流
-├── ui_panels.py              参数、样品、拟合与 SI 核对界面
-├── ui_chart.py               QtAgg 图表交互与图下结果表
-├── ui_theme.py               Qt 主题、矢量图标与分段按钮
-├── ui_helpers.py             输入反馈、预览数据读取与样品模板
-├── assets/                   暖色主题、应用图标与控件图形
-├── excel_io.py               实验数据、单位换算与 Origin 表格导出
-├── dc_core/
-│   ├── constants.py          SI 常数
-│   ├── types.py              材料模型、衍生量与口径
-│   ├── scattering.py         散射率与子晶格点缺陷
-│   ├── integrator.py         完整 Callaway 积分、频谱和参考极限
-│   ├── fitting.py            逐级拟合、联合拟合与幂律
-│   └── presets.py            空预设接口
-├── AGENTS.md                 项目协作及交付约定
-├── docs/UI_SPEC.md           v1.2 界面与交互规范
-├── work/                     v1.2 正向计算和一步拟合验收图
-├── tests/                    物理、反演、Excel、桌面及成品测试
-├── user_store.py             本地基体库与会话偏好
-├── THIRD_PARTY_NOTICE.md     第三方许可与 Qt 动态库替换说明
-├── requirements.txt          已验证的运行时版本
-├── AprDC.spec                Windows onedir 打包配置
-└── build_windows.bat         Windows 源码构建入口
-```
+## 常见问题
 
-## 实验数据与拟合
+**把 `AprDC.exe` 单独拖到桌面，怎么打不开了？**
 
-**准备自己的数据**　从顶栏“导入样品”菜单点击“另存标准导入模板”可获得含两列样品和四列样品工作表的 XLSX，表中数值用于演示填写格式。填入测量值后，在导入预览中选择相应工作表和列序；四列模式下按原始数据确认 σ 单位。预览显示前六行原始数据、各列归属及每个样品的点数。点击“确认导入”后，样品才会加入工作区。
+它启动时还要找同级的 `_internal` 文件夹。把 exe 放回原处，给桌面建个快捷方式就好。
 
-1. 在顶栏选择基体，到“参数”页填写材料和散射参数。图表与“更新计算”旁出现琥珀色待更新提示时，按回车或点击“更新计算”刷新。“核对 SI”显示输入单位、内部数值、体密度、泊松比和两种截止温度。切换基体会重置该工作区；已有样品、拟合历史或参数改动时会提示确认。
-2. 在导入预览中选择两列 `T, κL` 或四列 `T, κtot, S, σ`。T 用 K，热导率用 W m⁻¹ K⁻¹，S 用 μV/K，σ 可选 S/m 或 S/cm。每个样品占一组完整的列，多个样品横向并排。各组可有各自的温度与点数，较短组的尾部整组留空。XLSX 的各个非空工作表也可分别装载样品。同次导入使用同一列序与 σ 单位。
-3. 从 Excel / Origin 复制并粘贴，或导入 CSV / XLSX。可加样品名行、列名行，或使用 Long Name / Units / Comments 三行表头。无表头时直接读取数值。四列数据按 Kim–Snyder 式剥离电子项，工作簿保留原始测量量、洛伦兹数和 κL。幂律 α 采用选定温区内 ln κL 对 ln T 的线性回归。[Kim 等，2015](https://doi.org/10.1063/1.4908244)
-4. 在“拟合”页选择样品和温区。“逐级锁定”每步选一种新增机制及一个对应的自由参数，点击“拟合并保存此步”后，下一步保留前序机制和参数。“联合拟合”对参数页当前启用的机制进行拟合，可勾选多个自由参数。展开“调整范围”可按标注单位编辑上下限。绝对 κL 残差等权；RMSE 与输入 κL 同单位。跨数量级的正区间在 log₁₀ 坐标上优化。参数相关性、温区和噪声都会影响反演。
-5. 在图表卡顶部切换 κL(T) 与频谱。滚轮在指针位置缩放，“框选放大”按拖出的区域缩放，右键、双击或“复位视图”恢复全范围。温度图启用 Log–Log 且存在含晶界 B 的曲线或实验点时，初始纵轴聚焦这些有界数据。线型和标记区分本征及逐级累加组合；样品复选框控制实验点和该样品最近的拟合曲线。图下方宽表逐行显示各机制组合的 300 K κL 和相对本征降幅。拟合页显示每个已拟合样品最近一步的 RMSE、R2 和 300 K 降幅。截止温度见参数页摘要，打开“参考下限”可在图例读取 300 K 的 Cahill 与 Agne 数值。
-6. 从右上角“导出”选择 Excel 工作簿、PNG（300 / 600 DPI）、矢量 SVG，或复制曲线数据到 Origin。图片和剪贴板会先同步待更新参数。TSV 采用图示单位，复制当前视图中显示的完整曲线，含独立实验温度列，缩放仅影响图像范围。文件保存后，可从底部打开文件或所在文件夹。
-7. Excel 导出写入新文件。`DC_Params` 保存输入、SI 换算、口径、拟合边界与逐次结果；`DC_Summary` 保存 300 K 及指定频谱温度的 κ₁、κ₂、绝对降幅和两种百分比；`DC_kL_T` 保存模型、原始实验点和拟合曲线；`DC_Spectral` 保存按角频率定义的谱密度。两张曲线表第 1、2、3 行依次为 Long Name、Units、Comments。独立样品使用各自的 X 列。作者、公司、最后修改者为空。
+**第一次打开，材料库怎么是空的？**
 
-## 物理口径
+每个人从自己的基体库开始。想先熟悉按钮，可以载入合成示例。轮到自己的样品，再填实测声速和其他基体参数。给基体起个认得出的名字，两周后的自己会感谢你。
 
-- `volume` 是平均单原子体积，等于原胞体积除以原胞原子数。`mass` 是平均单原子质量。vₛ = [(vL⁻³ + 2vT⁻³)/3]⁻¹ᐟ³，θD = (ℏ/kB)(6π²/V̄)¹ᐟ³vₛ，θa = θD/Nprim¹ᐟ³。声速、非谐性及缺陷参数可按样品测量值和测量方向调整。
-- 设 Θ 为当前截止温度。程序采用 U = fU ℏγ² ω²T exp[−Θ/(3T)]/(M̄vₛ²Θ)，N = βU。默认 (Θ, fU) = (θa, 1)，另一组选项为 (θD, 2)，同一个 Θ 进入积分上限、U 预因子和激活项。默认 β = 1。R 是所有阻性散射率之和，τc = 1/(N+R)。[声学支 Umklapp 公式](https://www.sciencedirect.com/science/article/pii/S2352847816300442)
-- x = ℏω/(kBT)。用 64 点高斯–勒让德分别求 I₁ = ∫Fτc dx、I₂ = ∫FτcN dx、I₃ = ∫FτcNR dx，再计算 κL = kB(kBT/ℏ)³[I₁ + I₂²/I₃]/(2π²vₛ)。关闭 N 时令 κ₂ = 0。F 在原点附近使用指定展开式，高频端使用负指数形式。有限线宽的共振在中心与两侧按线宽扩展的节点分段。[Callaway，1959](https://doi.org/10.1103/PhysRev.113.1046)
-- B 使用 (1−p)/(1+p) 的镜面反射修正。PD 支持输入 Γ，或计算 ΓM + ΓS。子晶格内部取质量与半径的方差，再按多重度加权，分母采用全材料平均量的平方；ε 是半径应变方差的可调权重。空位质量为零，启用断键修正时，其质量差再减 2M̄。[Gurunathan 等，2020](https://doi.org/10.1103/PhysRevApplied.13.034011)
-- DC = ND V̄⁴ᐟ³ω³/vₛ²。DS 采用含弹性因子 ½ + [(1−2ν)(1+√2 vL/vT)/(1−ν)]²/24 的应变场表达式，ν 由两个声速求得；CDS 可选 0.6 或 0.06。SF = 0.7 a²γ²NSF ω²/vₛ，a 可独立填写。NP 的两截面分别为 2πR2 和 (4π/9)R2(ΔD/ρ)²(ωR/vₛ)⁴，按倒数和取有效截面后乘 Npvₛ。[位错模型](https://pmc.ncbi.nlm.nih.gov/articles/PMC12412665/)，[层错模型](https://doi.org/10.1021/acsami.9b04984)
-- Res 的 ω₀、Γres 均使用 rad/s，Cres 使用 s⁻³。Ziman 采用单一抛物线能谷、单能谷质量和相对于带边的 EF，以稳定的对数形式求费米占据差。ρ = M̄/V̄。四声子项为 B4p ω²T²。可选 Ioffe–Regel 下限作用于 τc，并同比缩放 N 与 R 使二者比例及 N+R = 1/τeff 同时成立。
-- 主项频谱是 dκ₁/dω，纯阻性频谱采用 τR。默认离散网格为 ωcut 的 1/501 到 501/501，避开 ω = 0 的端点。普通弛豫时间下正的新增阻性散射使各频点逐级降低；零强度或 Ioffe–Regel 饱和时曲线可以重合。图中横轴每单位是 10¹² rad/s，纵轴作相应的密度换算，Excel 保存 SI 角频率和每 rad/s 的谱密度。
-- Cahill 参考曲线使用全原子数密度和一纵两横的分支声速。Agne–Hanus–Snyder 参考曲线用归一化有效 Debye 态密度计算 ∫ω C(ω)g(ω)dω，其中各支平均频率取 0.61ωD,i，高温趋于约 0.76 kB n²ᐟ³(vL+2vT)/3。此处有限温曲线取决于所选态密度近似。两个参考积分均使用 32 点规则。[Cahill 等，1992](https://doi.org/10.1103/PhysRevB.46.6131)，[Agne 等，2018](https://doi.org/10.1039/C7EE03256K)
-- 指定温度的“逐步 Δκ / 本征 κL”用相邻组合完整 κL 的差除以本征基线。Excel 同时给出相对于前一步的百分比。各项是按当前加入顺序求得的增量，改变顺序会改变归属。
+**Windows 弹出 SmartScreen 蓝框，怎么处理？**
 
-## 数值回归
+先确认 ZIP 来自上面的项目发布页，再用 PowerShell 的 `Get-FileHash .\AprDC-v1.2.0-win64-portable.zip` 对照同页 `.sha256` 文件。校验值一致且你信任该来源时，可点「更多信息」→「仍要运行」。单位电脑若由管理员管控，按本机策略处理。
 
-物理测试以显式参数夹具复验原八组输入。300 K 基准的 κL 为 2.2367020374 W m⁻¹ K⁻¹。反演测试以固定随机种子 2026 生成 160 个温度点和 1% 相对高斯噪声，分别验证逐级锁定和联合拟合。
+<details>
+<summary>模型、数据列与单位</summary>
 
-## v1.2 界面验收
+两列数据依次为温度 T（K）和晶格热导率 κL（W·m⁻¹·K⁻¹）。四列依次为 T、总热导率 κtot、塞贝克系数 S（μV/K）和电导率 σ。导入四列时按原始数据选择 S/m 或 S/cm，程序用 Kim–Snyder 关系估算洛伦兹数，再从 κtot 中扣除电子热导率。多个样品可横向并排，每个样品保留自己的温度列。「导入样品」菜单里可以另存标准模板。
 
-在项目根目录运行以下命令，生成两张原生 1440 × 880 的离屏实拍图。[界面规范](docs/UI_SPEC.md) · [正向计算](work/preview_calc.png) · [一步拟合](work/preview_fit.png)
+模型使用完整 Callaway 积分。平均体积和平均质量都按**单个原子**填写，原胞原子数单列。参数页可点「核对 SI」检查换算值及截止温度。默认以声学截止温度 θa 积分，以 U + N 为本征基线。逐级拟合每步新增一种散射机制、放开一个参数，前序参数锁定。RMSE 与 κL 同单位，各步降幅取决于机制加入顺序。
 
-```powershell
-$env:QT_QPA_PLATFORM = "offscreen"
-$env:PYTHONDONTWRITEBYTECODE = "1"
-.\.venv\Scripts\python.exe -m pytest -q
-.\.venv\Scripts\python.exe -X utf8 tests\preview_ui.py
-```
+频谱横轴按 10¹² rad/s 显示，工作簿使用 rad/s。主项频谱为 dκ₁/dω，温度曲线给出完整 κL。模型出处见 [Callaway（1959）](https://doi.org/10.1103/PhysRev.113.1046) 和 [Kim 等（2015）](https://doi.org/10.1063/1.4908244)。
 
-## 运行源码与复现构建
+</details>
 
-使用 Windows 64 位 CPython 3.13（本次构建使用 3.13.5）。在项目目录执行：
+<details>
+<summary>从源码运行与打包（Windows x64）</summary>
+
+在项目根目录用 64 位 CPython 3.13 创建环境并启动程序。
 
 ```powershell
 py -3.13 -m venv .venv
-.\.venv\Scripts\python -m pip install -r requirements.txt pytest
-.\.venv\Scripts\python app.py
-.\.venv\Scripts\python -m pytest -q
+.\.venv\Scripts\python.exe -m pip install -r requirements.txt
+.\.venv\Scripts\python.exe app.py
 ```
 
-`build_windows.bat` 安装依赖并构建 Windows GUI 目录版，随后运行包含成品自检的测试。分发整个 `release/Qt6/AprDC/` 目录，双击其中的 `AprDC.exe` 启动。Qt DLL 与插件位于 `_internal` 下，可独立替换。[第三方许可与替换说明](THIRD_PARTY_NOTICE.md)
+用仓库自带的脚本构建便携版并运行离屏测试。
+
+```powershell
+.\build_windows.bat
+```
+
+脚本用 `AprDC.spec` 构建 onedir 目录版。打包分发时，将整个 `release\Qt6\AprDC\` 文件夹放入 ZIP。
+
+</details>
+
+<details>
+<summary>许可证与第三方组件</summary>
+
+AprDC 自有代码采用 [MIT 许可证](LICENSE)。随包组件的许可、源码获取方式和 Qt 动态库替换步骤见[第三方软件声明](THIRD_PARTY_NOTICE.md)。
+
+</details>
