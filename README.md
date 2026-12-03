@@ -28,6 +28,10 @@ AprDC 用 Debye–Callaway 模型计算晶格热导率，也可以用自己的�
 
 先确认 ZIP 来自上面的项目发布页，再用 PowerShell 的 `Get-FileHash .\AprDC-v1.2.0-win64-portable.zip` 对照同页 `.sha256` 文件。校验值一致且你信任该来源时，可点「更多信息」→「仍要运行」。单位电脑若由管理员管控，按本机策略处理。
 
+## 反馈与交流
+
+使用中遇到 bug、数据格式不兼容，或者有想加的小功能，欢迎在 GitHub 提 Issue，也可以直接加 QQ 群交流反馈：1138662773（Apr答疑反馈）。
+
 <details>
 <summary>模型、数据列与单位</summary>
 
